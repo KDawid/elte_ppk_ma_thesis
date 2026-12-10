@@ -1,0 +1,50 @@
+%% ELTE PPK Psychology MA thesis (research part) - English skeleton
+%% NOTE: the English cover/declaration wording is an unofficial translation;
+%% ask your supervisor whether the faculty requires the Hungarian cover texts.
+%% Derived from elteikthesis (MIT); see NOTICE.md
+\documentclass[
+  english,
+  intake=2025,  % the YEAR YOU STARTED the MA: 2017-2024 -> APA 6, 2025+ -> APA 7
+  %final,       % hides todo notes
+]{elteppkthesis}
+
+% ---- The only things you have to fill in ----------------------------------
+\title{Title of the thesis}
+\author{Firstname Lastname}
+\supervisor{Firstname Lastname}
+\supervisortitle{associate professor}   % position
+\date{2027}                            % year of the defence (default: current year)
+%\city{Budapest}                       % default: Budapest
+%\collaboration{Participants and their contributions} % only for collaborative work
+\addbibresource{elteppkthesis.bib}     % add more .bib files with further \addbibresource lines
+
+\begin{document}
+
+% ---- Front matter, in the order required by the faculty -------------------
+\makecover                  % external cover page
+\maketitle                  % inner title page
+% Replace the two generated pages below with the scanned, signed official forms:
+%\includepdf{declaration_of_originality.pdf}
+%\includepdf{supervisor_declaration.pdf}
+\originalitydeclaration
+\supervisordeclaration
+
+\input{samples_en/00_abstract}
+
+\makecontents               % contents + list of figures + list of tables
+
+% ---- Main text: 4000-8000 words (without abstract, references, figures, ---
+% ---- tables and appendices) -----------------------------------------------
+\input{samples_en/01_preface}
+\input{samples_en/02_theory}
+\input{samples_en/03_aims}
+\input{samples_en/04_method}
+\input{samples_en/05_results}
+\input{samples_en/06_discussion}
+
+\makebibliography
+
+\appendix                   % optional appendices
+\input{samples_en/appendix_a}
+
+\end{document}

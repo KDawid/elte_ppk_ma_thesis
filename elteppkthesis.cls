@@ -228,20 +228,31 @@
 % ------------------------------
 
 % ------------------------------
-% Bibliography: APA 7 via biblatex-apa (falls back to author-year if missing)
+% ------------------------------
+% Bibliography: APA 7 via biblatex-apa, APA 6 via the legacy biblatex-apa6
+% (separate package, style name "apa6"; the old "apa6" option no longer exists)
 \RequirePackage[autostyle=true]{csquotes}
-\IfFileExists{apa.bbx}{\def\ppk@bibstyle{apa}%
-  % biblatex-apa is APA 7 by default; its "apa6" option switches to APA 6 rules
-  % (check the option name in your installed biblatex-apa manual)
-  \iftoggle{apasix}{\def\ppk@bibstyle{apa,apa6}}{}}{\def\ppk@bibstyle{authoryear}%
-  \ClassWarningNoLine{elteppkthesis}{biblatex-apa not found: falling back to the authoryear style. Install biblatex-apa for APA 6/7 reference lists}}
+\def\ppk@bibstyle{authoryear}   % fallback
+\def\ppk@bibsuffix{}
+\iftoggle{apasix}
+  {\IfFileExists{apa6.bbx}
+    {\def\ppk@bibstyle{apa6}\def\ppk@bibsuffix{apa6}}
+    {\ClassWarningNoLine{elteppkthesis}{biblatex-apa6 not found: falling back
+       to the authoryear style. Install biblatex-apa6 for APA 6 reference lists}}}
+  {\IfFileExists{apa.bbx}
+    {\def\ppk@bibstyle{apa}\def\ppk@bibsuffix{apa}}
+    {\ClassWarningNoLine{elteppkthesis}{biblatex-apa not found: falling back
+       to the authoryear style. Install biblatex-apa for APA 7 reference lists}}}
 \edef\ppk@biblatexopts{backend=biber,style=\ppk@bibstyle}
 \expandafter\RequirePackage\expandafter[\ppk@biblatexopts]{biblatex}
-\IfFileExists{apa.bbx}{\DeclareLanguageMapping{english}{english-apa}}{}
+\ifdefempty{\ppk@bibsuffix}{}{%
+  \edef\ppk@tmp{\noexpand\DeclareLanguageMapping{english}{english-\ppk@bibsuffix}}%
+  \ppk@tmp}
 % Optional (class option hubib): Hungarian wording in APA references
-\iftoggle{hubib}{\IfFileExists{apa.bbx}{%
-  \DeclareLanguageMapping{hungarian}{english-apa}%
-  \DefineBibliographyStrings{hungarian}{and={és}, andothers={és mtsai\adddot}}}{}}{}
+\iftoggle{hubib}{\ifdefempty{\ppk@bibsuffix}{}{%
+  \edef\ppk@tmp{\noexpand\DeclareLanguageMapping{hungarian}{english-\ppk@bibsuffix}}%
+  \ppk@tmp
+  \DefineBibliographyStrings{hungarian}{and={és}, andothers={és mtsai\adddot}}}}{}
 % ------------------------------
 
 % ------------------------------

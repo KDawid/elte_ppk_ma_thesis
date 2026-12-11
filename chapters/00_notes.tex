@@ -1,0 +1,97 @@
+\newcommand{\critical}{\textcolor{red}{\textbf{[CRITICAL] }}}
+\newcommand{\high}{\textcolor{orange!85!black}{\textbf{[HIGH] }}}
+\newcommand{\medium}{\textcolor{blue}{\textbf{[MEDIUM] }}}
+\newcommand{\low}{\textcolor{gray}{\textbf{[LOW] }}}
+
+\chapter{Notes}
+\label{ch:notes}
+\section{Goal}
+Create a work plan for the end of January, with a priority list
+\begin{enumerate}
+	\item Do not forget to document
+	      \begin{enumerate}
+		      \item Eye movement data categories: fixation (plus sub-parts of it), saccade, SP, PSO
+		      \item Only still image data is supported and tested
+		      \item \high algorithms with the exact parameter list, and preprocessing methods - send to Marci for double-check
+		      \item How Tobii default algorithm works
+		      \item Detailed explanation how preprocessing works in this repo
+		      \item \high Well-grounded explanation of why these algorithms sere chosen.
+		            \begin{enumerate}
+			            \item I-VT: used in many places, old and simple algorithm - many articles described it, Tobii also uses it.
+			            \item I-DT: also an old algorithm, may be better than I-VT, relatively simple
+			            \item I-HMM: available implementation, quite different logic, one article highlighted it.
+			            \item NOT CHOSEN: ML algorithms: training data needed, black box, risk of overfitting
+			            \item Thinking about it:
+			                  \begin{enumerate}
+				                  \item RandomForest: ML, but still, seems easy to implement, previous articles highlighted it is accurate, maybe some annotated data can be injected to the system
+				                  \item Graph-algorithm: also mentioned in articles, seems easy to implement, and very different logic
+				                  \item peyemmv: there is an article about it, seems cool, easy to add to the system, ID-T-based, and cannot be used directly, so a good wrapper can be beneficial
+				                  \item Grafix?
+				                  \item Tobii? TODO Check the documented Tobii algorithms (3) - also Olson's article about one of those algorithms
+				                  \item I-MST, I-AOI (Salvucci cikk)
+				                  \item NH, BIT (Andersson cikk)
+				                  \item \ldots
+			                  \end{enumerate}
+		            \end{enumerate}
+		      \item User guide
+		            \begin{enumerate}
+			            \item Required input format
+			            \item Output (file, x fixations, start, and, spacial average\ldots)
+		            \end{enumerate}
+	      \end{enumerate}
+	\item Design decisions:
+	      \begin{enumerate}
+		      \item Time unit: milliseconds
+		      \item Define required input file format(s), add helper scripts to transform others.
+	      \end{enumerate}
+	\item Design ideas:
+	      \begin{enumerate}
+		      \item Check new eyefeatures version
+		      \item Define the exact version of the packages, and encapsulate the tool - check the possibilities of library and docker image
+		      \item Define the ultimate input format to accept (helper scripts may make converting to that format easier)
+		      \item Pupil validity: Pupil diameter is rarely used with fixation data together, but it is ok to be more strict - choose only if position was valid.
+		      \item Investigate duplicate and non-monotonic timestamps in imported recordings. Decide whether duplicate timestamps should be rejected, removed or combined, and document the handling of out-of-order samples.
+		      \item \low Support AOIs to define for fixation analysis. Consider if this should be defined before running fixation algorithm, or should be a separate analysis phase.
+		      \item Support saving fixation result to CSV
+	      \end{enumerate}
+	\item Analysis ideas:
+	      \begin{enumerate}
+		      \item checking the robustness of the results on different sampling rates - through the whole data, and variations in one measurement as well.
+		      \item offset-corrected algorithm: this is a quite unique approach, worth to make some measures how it makes different result compared to other methods.
+		      \item \low check median instead of average for 'offset-corrected'
+		      \item Checking the effect of smoothing - how algorithm results differ from it?
+		      \item Use the manually annotated dataset. Define event-matching criteria and suitable performance metrics, and investigate inter-annotator variability.
+		      \item Compare algoritms
+		            \begin{enumerate}
+			            \item Using different parameter configurations
+			            \item Correlation of the fixation result
+			            \item Fixation duration
+			            \item Number of fixations
+			            \item Average fixation duration
+			            \item RSA? :) - There is a big risk of this will result only very trivial patterns, but can be checked. But the conclusion can be non-trivial: fixation algorithms are basically different, even more important to choose wisely.
+		            \end{enumerate}
+		      \item Investigate parameter sensitivity for each algorithm.
+		      \item Noise robustness analysis
+		            \begin{enumerate}
+			            \item How resilient the algorithm is to data quality
+			            \item Introduce positional noise to (x, y) coordinates - normal distribution
+			            \item Temporal noise: remove some samples (every second?)
+		            \end{enumerate}
+		      \item \low AOI analysis ideas
+		            \begin{enumerate}
+			            \item Number of fixations inside the AOI
+			            \item Overall duration of fixations inside AOI
+			            \item Average fixation duration inside AOI
+			            \item Number of jumps in-out the AOI
+		            \end{enumerate}
+	      \end{enumerate}
+	\item Potential bugs
+	      \begin{enumerate}
+		      \item The tool removes the missing samples, so the algorithms will not get missing samples. This sounds reasonable, but based on algorithm implementation, may cause critical erorrs in the calculation. Needs to be verified. Check how Grafix and Tobii handles the missing data, and what happens in eyefeatures. Maybe worth to gurd it with tests to proof if it does not matter.
+		      \item eyefeatures: last sample of the recording is never part of the fixation? It needs to be double-checked.
+		      \item Distance is not added to I-HMM. Add it.
+		      \item I-HMM may have a critical bug in eyefeatures, saccade and fixation may be switched, MUST be double checked.
+		      \item Coordinate normalization may cause more problems than benefits. Dimensions are definitely needed for normalizaiton, but you should also check whether it is needed at all. If all the algorithms handle any coordinate values well, and result is the same with normalized and original version, we may keep the original one. Main concerns with the normalization: 1. dimensions are still needed to know the exact positions; 2. different screen resolutions: scaling to 0-1 may cause some points are seemingly closed to each other than before; 3. what's the point if the algorithm does not care either. Other potential direciton is requiring normalization, and pass the responsibility to the user (maybe not the right and elegant idea)
+		      \item Normalizing timestamps to start from 0 - consider to change it back.
+	      \end{enumerate}
+\end{enumerate}
